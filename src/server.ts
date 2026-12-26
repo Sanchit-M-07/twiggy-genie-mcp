@@ -1,0 +1,47 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import cors from "cors";
+import express, { type Express } from "express";
+import { createOAuthMetadataRouter } from "./auth/oauth.js";
+import { config } from "./config.js";
+import { closeDb, getDb, type DbSql } from "./db/client.js";
+import { createMcpHttpRouter } from "./mcp/httpTransport.js";
+import { createAuthRouter } from "./routes/authRoutes.js";
+import { createCommerceRouter } from "./routes/commerceRoutes.js";
+import { createHealthRouter } from "./routes/health.js";
+
+export function createApp(sql: DbSql = getDb()): Express {
+  const app = express();
+  app.set("trust proxy", 1);
+  app.use(cors());
+  app.use(express.json({ limit: "1mb" }));
+
+  app.use(createHealthRouter(sql));
+  app.use(createOAuthMetadataRouter());
+  app.use(createAuthRouter(sql));
+  app.use(createCommerceRouter(sql));
+  app.use(createMcpHttpRouter(sql));
+
+  return app;
+}
+
+const isMain =
+  process.argv[1] !== undefined &&
+  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+
+if (isMain) {
+  const sql = getDb();
+  const app = createApp(sql);
+  const server = app.listen(config.port, () => {
+    console.log(`Twiggy Genie MCP server listening on http://localhost:${config.port}`);
+  });
+
+  const shutdown = () => {
+    server.close(async () => {
+      await closeDb(sql);
+      process.exit(0);
+    });
+  };
+  process.on("SIGINT", shutdown);
+  process.on("SIGTERM", shutdown);
+}
