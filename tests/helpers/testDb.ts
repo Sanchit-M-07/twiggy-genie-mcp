@@ -20,9 +20,14 @@ export async function getTestDb(): Promise<DbSql> {
     cachedSql = createDb(TEST_DB_URL);
   }
   if (!seeded) {
-    await applySchema(cachedSql);
-    const rows = await cachedSql<{ cnt: string }[]>`SELECT COUNT(*)::text AS cnt FROM restaurants`;
-    if (Number(rows[0]?.cnt ?? "0") < 120) {
+    let count = 0;
+    try {
+      const rows = await cachedSql<{ cnt: string }[]>`SELECT COUNT(*)::text AS cnt FROM restaurants`;
+      count = Number(rows[0]?.cnt ?? "0");
+    } catch {
+      await applySchema(cachedSql);
+    }
+    if (count < 120) {
       await seedDatabase(cachedSql);
     }
     seeded = true;

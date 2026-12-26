@@ -14,8 +14,11 @@ export function createDb(connectionString: string): DbSql {
   }
   const needsSsl =
     connectionString.includes("neon.tech") || connectionString.includes("sslmode=require");
+  const isPooler = connectionString.includes("-pooler.");
   return postgres(connectionString, {
     ssl: needsSsl ? "require" : undefined,
+    prepare: !isPooler,
+    onnotice: () => {},
     max: 10,
     idle_timeout: 20,
     connect_timeout: 15,
