@@ -106,10 +106,7 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<RunAgent
     store.setPendingCheckout(user.id, session.sessionId, null);
   }
 
-  const finish = (
-    reply: string,
-    order: Order | null,
-  ): RunAgentTurnResult => {
+  const finish = (reply: string, order: Order | null): RunAgentTurnResult => {
     const pending = store.getOrCreate(user.id, session.sessionId).pendingCheckout;
     store.appendTurn(user.id, session.sessionId, message, reply);
     emitDeltaChunks(reply, onEvent);
@@ -124,7 +121,8 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<RunAgent
     return result;
   };
 
-  const decision = evaluateAskOrAct(message, session.pendingCheckout, session.messages.length);
+  const activePending = session.pendingCheckout;
+  const decision = evaluateAskOrAct(message, activePending, session.messages.length);
 
   if (decision.mode === "decline_order") {
     store.setPendingCheckout(user.id, session.sessionId, null);
@@ -134,11 +132,13 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<RunAgent
     );
   }
 
-  if (decision.mode === "confirm_order" && session.pendingCheckout) {
-    const pending = session.pendingCheckout;
+  if (decision.mode === "confirm_order") {
+    if (!activePending) {
+      return finish("There is no active order preview to confirm.", null);
+    }
 
     if (decision.action === "acknowledge_high_value") {
-      const ack = await acknowledgeHighValueTicket(sql, user, pending.confirmation_ticket);
+      const ack = await acknowledgeHighValueTicket(sql, user, activePending.confirmation_ticket);
       if (!ack.ok) {
         store.setPendingCheckout(user.id, session.sessionId, null);
         return finish(
@@ -148,7 +148,7 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<RunAgent
       }
 
       const updatedPending: PendingCheckoutState = {
-        ...pending,
+        ...activePending,
         confirmation_ticket: ack.confirmation_ticket,
         expires_at: ack.expires_at,
         high_value_acknowledged: true,
@@ -177,10 +177,10 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<RunAgent
         sql,
         user,
         allowPlaceOrder: true,
-        authorizedTicket: pending.confirmation_ticket,
+        authorizedTicket: activePending.confirmation_ticket,
       },
       "place_order",
-      { confirmation_ticket: pending.confirmation_ticket },
+      { confirmation_ticket: activePending.confirmation_ticket },
     );
     toolCalls.push({ tool: "place_order", ok: placedRes.ok, duration_ms: placedRes.duration_ms });
     onEvent?.({
@@ -217,10 +217,9 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<RunAgent
     overrideDiet: decision.hints.diet,
     budgetHint: decision.hints.budget,
     maxEtaHint: decision.hints.maxEtaMinutes,
-    hasPendingPreview: Boolean(session.pendingCheckout),
+    hasPendingPreview: Boolean(activePending),
     requiresSecondConfirmation: Boolean(
-      session.pendingCheckout?.requires_second_confirmation &&
-        !session.pendingCheckout?.high_value_acknowledged,
+      activePending?.requires_second_confirmation && !activePending?.high_value_acknowledged,
     ),
   });
 
