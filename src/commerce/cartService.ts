@@ -54,11 +54,13 @@ export async function buildCartSnapshot(
     };
   }
 
-  const restaurant = await getRestaurantById(sql, state.restaurant_id);
+  const [restaurant, userCoords] = await Promise.all([
+    getRestaurantById(sql, state.restaurant_id),
+    resolveUserCoords(sql, user),
+  ]);
   const subtotal = state.items.reduce((sum, i) => sum + i.line_total, 0);
   const { delivery_fee, taxes, total } = computeOrderFees(subtotal);
   const maxPrep = Math.max(...state.items.map((i) => i.prep_minutes));
-  const userCoords = await resolveUserCoords(sql, user);
   const eta = restaurant
     ? estimateDeliveryEtaMinutes(maxPrep, { lat: restaurant.lat, lng: restaurant.lng }, userCoords)
     : maxPrep + 10;
@@ -125,8 +127,11 @@ export async function addToCart(
   user: UserProfile,
   input: AddToCartInput,
 ): Promise<AddToCartOutput> {
-  const current = await buildCartSnapshot(sql, user);
-  const restaurant = await getRestaurantById(sql, input.restaurant_id);
+  const [current, restaurant, dish] = await Promise.all([
+    buildCartSnapshot(sql, user),
+    getRestaurantById(sql, input.restaurant_id),
+    getDishById(sql, input.dish_id),
+  ]);
   if (!restaurant) {
     return {
       ok: false,
@@ -137,7 +142,6 @@ export async function addToCart(
     };
   }
 
-  const dish = await getDishById(sql, input.dish_id);
   if (!dish || dish.restaurant_id !== input.restaurant_id) {
     return {
       ok: false,

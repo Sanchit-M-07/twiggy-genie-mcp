@@ -72,17 +72,27 @@ function mapDish(row: DbDishRow): Dish {
   };
 }
 
+let cachedCities: string[] | null = null;
+const centroidCache = new Map<City, Coordinates>();
+
 export async function getDistinctCities(sql: DbSql): Promise<string[]> {
+  if (cachedCities) return cachedCities;
   const rows = await sql<{ city: string }[]>`SELECT DISTINCT city FROM restaurants ORDER BY city`;
-  return rows.map((r) => r.city);
+  const list = rows.map((r) => r.city);
+  if (list.length > 0) cachedCities = list;
+  return list;
 }
 
 export async function getCityCentroid(sql: DbSql, city: City): Promise<Coordinates | null> {
+  const hit = centroidCache.get(city);
+  if (hit) return hit;
   const rows = await sql<{ lat: number; lng: number }[]>`
     SELECT lat, lng FROM restaurants WHERE city = ${city}
   `;
   if (rows.length === 0) return null;
-  return computeCityCentroid(rows.map((r) => ({ lat: Number(r.lat), lng: Number(r.lng) })));
+  const coords = computeCityCentroid(rows.map((r) => ({ lat: Number(r.lat), lng: Number(r.lng) })));
+  centroidCache.set(city, coords);
+  return coords;
 }
 
 export async function getRestaurantById(

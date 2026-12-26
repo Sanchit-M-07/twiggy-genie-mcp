@@ -20,11 +20,6 @@ interface DbCartItemRow {
 }
 
 export async function getUserCartState(sql: DbSql, userId: string): Promise<UserCartState> {
-  const cartRows = await sql<{ restaurant_id: string | null }[]>`
-    SELECT restaurant_id FROM carts WHERE user_id = ${userId} LIMIT 1
-  `;
-  const restaurantId = cartRows[0]?.restaurant_id ?? null;
-
   const itemRows = await sql<DbCartItemRow[]>`
     SELECT ci.dish_id, d.restaurant_id, d.name, ci.quantity, d.price, d.prep_minutes,
            d.rating, d.veg_type, d.jain_friendly, d.allergens
@@ -49,7 +44,7 @@ export async function getUserCartState(sql: DbSql, userId: string): Promise<User
   }));
 
   return {
-    restaurant_id: items.length > 0 ? restaurantId : null,
+    restaurant_id: items.length > 0 ? items[0].restaurant_id : null,
     items,
   };
 }
