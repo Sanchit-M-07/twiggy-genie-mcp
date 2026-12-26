@@ -33,8 +33,8 @@ describeDb("Streamable HTTP MCP server (/mcp)", () => {
   });
 
   afterAll(async () => {
-    await closeServer();
-    await cleanupTestUsers(sql, createdUserIds);
+    if (closeServer) await closeServer();
+    if (sql) await cleanupTestUsers(sql, createdUserIds);
     await closeTestDb();
   });
 

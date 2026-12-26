@@ -37,7 +37,7 @@ describeDb("commerce services (DB-backed)", () => {
   });
 
   afterAll(async () => {
-    await cleanupTestUsers(sql, createdUserIds);
+    if (sql) await cleanupTestUsers(sql, createdUserIds);
     await closeTestDb();
   });
 

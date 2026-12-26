@@ -24,8 +24,8 @@ describeDb("cross-user isolation (carts, tickets, orders, SSE)", () => {
   });
 
   afterAll(async () => {
-    await closeServer();
-    await cleanupTestUsers(sql, createdUserIds);
+    if (closeServer) await closeServer();
+    if (sql) await cleanupTestUsers(sql, createdUserIds);
     await closeTestDb();
   });
 
