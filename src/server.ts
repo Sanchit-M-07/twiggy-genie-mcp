@@ -2,15 +2,23 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import cors from "cors";
 import express, { type Express } from "express";
+import type { LlmProvider } from "./agent/provider.js";
+import type { ChatSessionStore } from "./agent/sessionStore.js";
 import { createOAuthMetadataRouter } from "./auth/oauth.js";
 import { config } from "./config.js";
 import { closeDb, getDb, type DbSql } from "./db/client.js";
 import { createMcpHttpRouter } from "./mcp/httpTransport.js";
 import { createAuthRouter } from "./routes/authRoutes.js";
+import { createChatRouter } from "./routes/chatRoutes.js";
 import { createCommerceRouter } from "./routes/commerceRoutes.js";
 import { createHealthRouter } from "./routes/health.js";
 
-export function createApp(sql: DbSql = getDb()): Express {
+export interface CreateAppOptions {
+  llmProvider?: LlmProvider;
+  sessionStore?: ChatSessionStore;
+}
+
+export function createApp(sql: DbSql = getDb(), options: CreateAppOptions = {}): Express {
   const app = express();
   app.set("trust proxy", 1);
   app.use(cors());
@@ -20,6 +28,7 @@ export function createApp(sql: DbSql = getDb()): Express {
   app.use(createOAuthMetadataRouter());
   app.use(createAuthRouter(sql));
   app.use(createCommerceRouter(sql));
+  app.use(createChatRouter(sql, options));
   app.use(createMcpHttpRouter(sql));
 
   return app;
