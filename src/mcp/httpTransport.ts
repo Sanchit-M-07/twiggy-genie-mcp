@@ -1,3 +1,4 @@
+import type { IncomingMessage } from "node:http";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { Router, type Request, type Response } from "express";
 import { requireAuth } from "../auth/middleware.js";
@@ -31,7 +32,7 @@ export function createMcpHttpRouter(sql: DbSql): Router {
 
     try {
       await mcpServer.connect(transport);
-      await transport.handleRequest(req, res, req.body);
+      await transport.handleRequest(req as unknown as IncomingMessage, res, req.body);
     } catch (err) {
       if (!res.headersSent) {
         res.status(500).json({
