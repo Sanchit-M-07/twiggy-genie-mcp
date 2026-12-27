@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "twiggy-genie": {
+      "command": "node",
+      "args": ["/ABSOLUTE/PATH/TO/twiggy-genie-mcp/dist/mcp/stdio.js"],
+      "env": {
+        "DATABASE_URL": "postgresql://user:password@host/neondb?sslmode=require",
+        "JWT_SECRET": "replace-with-32-char-secret",
+        "TICKET_SECRET": "replace-with-32-char-secret",
+        "TWIGGY_MCP_USER_EMAIL": "demo@twiggy.app"
+      }
+    }
+  }
+}

@@ -7,13 +7,14 @@
     "dev": "tsx watch src/server.ts",
     "start": "node dist/server.js",
     "build:server": "tsc -p tsconfig.json",
-    "build": "npm run build:server",
+    "build": "tsc -p tsconfig.build.json && node -e \"const fs=require('fs');fs.mkdirSync('dist/db',{recursive:true});fs.copyFileSync('src/db/schema.sql','dist/db/schema.sql')\"",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "seed": "tsx src/db/seed.ts",
     "mcp:stdio": "tsx src/mcp/stdio.ts",
     "eval": "tsx scripts/eval.ts",
-    "eval:live": "tsx scripts/eval.ts --mode=live"
+    "eval:live": "tsx scripts/eval.ts --mode=live",
+    "mcp:stdio:dist": "node dist/mcp/stdio.js"
   },
   "dependencies": {
     "@ai-sdk/google": "^1.2.0",
