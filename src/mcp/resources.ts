@@ -7,6 +7,20 @@ import type { UserProfile } from "../shared/index.js";
 
 export function registerCommerceResources(server: McpServer, sql: DbSql, user: UserProfile): void {
   server.resource(
+    "me-profile",
+    "twiggy://me/profile",
+    async (uri) => ({
+      contents: [
+        {
+          uri: uri.href,
+          mimeType: "application/json",
+          text: JSON.stringify(user, null, 2),
+        },
+      ],
+    }),
+  );
+
+  server.resource(
     "user-profile",
     "twiggy://user/profile",
     async (uri) => ({

@@ -610,4 +610,5 @@ async function boot() {
   }
 }
 
+window.__twiggyRefreshCart = refreshCart;
 void boot();

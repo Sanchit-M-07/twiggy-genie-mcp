@@ -12,9 +12,11 @@
     "test": "vitest run",
     "seed": "tsx src/db/seed.ts",
     "mcp:stdio": "tsx src/mcp/stdio.ts",
-    "eval": "tsx scripts/eval.ts",
-    "eval:live": "tsx scripts/eval.ts --mode=live",
-    "mcp:stdio:dist": "node dist/mcp/stdio.js"
+    "eval": "tsx evals/run.ts",
+    "eval:live": "tsx evals/run.ts --mode live --n 40",
+    "mcp:stdio:dist": "node dist/mcp/stdio.js",
+    "zip": "node scripts/zip.mjs",
+    "eval:smoke": "tsx scripts/eval.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^1.2.0",

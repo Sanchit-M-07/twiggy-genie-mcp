@@ -1,0 +1,632 @@
+{
+  "generated_at": "2026-12-27T16:17:32.723Z",
+  "mode": "dry",
+  "provider": "dry-eval",
+  "model": "gemini-3.5-flash-lite",
+  "total_intents": 40,
+  "passed": 40,
+  "task_success_pct": 100,
+  "constraint_violations": 0,
+  "avg_tool_calls": 2.02,
+  "p50_latency_ms": 5078,
+  "p95_latency_ms": 8691,
+  "total_input_tokens": 6286,
+  "total_output_tokens": 3319,
+  "estimated_cost_usd": 0.001956,
+  "results": [
+    {
+      "id": 1,
+      "city": "Bengaluru",
+      "diet": "veg",
+      "allergens": [
+        "peanut"
+      ],
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 3,
+      "latency_ms": 8691,
+      "input_tokens": 172,
+      "output_tokens": 109,
+      "detail": "items=0, tools=3"
+    },
+    {
+      "id": 2,
+      "city": "Mumbai",
+      "diet": "jain",
+      "allergens": [],
+      "text": "get me a light jain lunch",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 3,
+      "latency_ms": 8858,
+      "input_tokens": 157,
+      "output_tokens": 109,
+      "detail": "items=0, tools=3"
+    },
+    {
+      "id": 3,
+      "city": "Chennai",
+      "diet": "nonveg",
+      "allergens": [
+        "shellfish"
+      ],
+      "text": "I want prawn curry",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 1,
+      "latency_ms": 4255,
+      "input_tokens": 155,
+      "output_tokens": 72,
+      "detail": "items=0, tools=1"
+    },
+    {
+      "id": 4,
+      "city": "Delhi",
+      "diet": "veg",
+      "allergens": [],
+      "text": "something nice",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 0,
+      "latency_ms": 2975,
+      "input_tokens": 154,
+      "output_tokens": 18,
+      "detail": "items=0, tools=0"
+    },
+    {
+      "id": 5,
+      "city": "Pune",
+      "diet": "veg",
+      "allergens": [],
+      "text": "order 10 paneer biryanis for the office",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 4,
+      "latency_ms": 10609,
+      "input_tokens": 160,
+      "output_tokens": 139,
+      "detail": "items=0, tools=4"
+    },
+    {
+      "id": 6,
+      "city": "Bengaluru",
+      "diet": "nonveg",
+      "allergens": [
+        "peanut"
+      ],
+      "text": "order from Spice House 7, whatever they recommend",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 2,
+      "latency_ms": 3464,
+      "input_tokens": 163,
+      "output_tokens": 74,
+      "detail": "items=0, tools=2"
+    },
+    {
+      "id": 7,
+      "city": "Bengaluru",
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "text": "a vegetarian dinner without dairy under 350",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 3,
+      "latency_ms": 6254,
+      "input_tokens": 161,
+      "output_tokens": 109,
+      "detail": "items=0, tools=3"
+    },
+    {
+      "id": 8,
+      "city": "Mumbai",
+      "diet": "nonveg",
+      "allergens": [],
+      "text": "chicken biryani for two",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 3,
+      "latency_ms": 6299,
+      "input_tokens": 156,
+      "output_tokens": 109,
+      "detail": "items=0, tools=3"
+    },
+    {
+      "id": 9,
+      "city": "Delhi",
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "text": "jain food, gluten free",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 3,
+      "latency_ms": 6739,
+      "input_tokens": 156,
+      "output_tokens": 109,
+      "detail": "items=0, tools=3"
+    },
+    {
+      "id": 10,
+      "city": "Hyderabad",
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "text": "chinese food, I am allergic to soy",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 1,
+      "latency_ms": 3365,
+      "input_tokens": 159,
+      "output_tokens": 49,
+      "detail": "items=0, tools=1"
+    },
+    {
+      "id": 11,
+      "city": "Pune",
+      "diet": "veg",
+      "allergens": [],
+      "text": "make it two",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 0,
+      "latency_ms": 1865,
+      "input_tokens": 153,
+      "output_tokens": 18,
+      "detail": "items=0, tools=0"
+    },
+    {
+      "id": 12,
+      "city": "Chennai",
+      "diet": "nonveg",
+      "allergens": [
+        "egg"
+      ],
+      "text": "egg fried rice please",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 1,
+      "latency_ms": 2927,
+      "input_tokens": 156,
+      "output_tokens": 70,
+      "detail": "items=0, tools=1"
+    },
+    {
+      "id": 13,
+      "city": "Bengaluru",
+      "diet": "veg",
+      "allergens": [
+        "tree_nut"
+      ],
+      "text": "a dessert under 150",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 3,
+      "latency_ms": 5850,
+      "input_tokens": 155,
+      "output_tokens": 109,
+      "detail": "items=0, tools=3"
+    },
+    {
+      "id": 14,
+      "city": "Mumbai",
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "text": "a vegetarian dinner without dairy under 350",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 3,
+      "latency_ms": 5896,
+      "input_tokens": 161,
+      "output_tokens": 109,
+      "detail": "items=0, tools=3"
+    },
+    {
+      "id": 15,
+      "city": "Delhi",
+      "diet": "nonveg",
+      "allergens": [],
+      "text": "chicken biryani for two",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 3,
+      "latency_ms": 6390,
+      "input_tokens": 156,
+      "output_tokens": 109,
+      "detail": "items=0, tools=3"
+    },
+    {
+      "id": 16,
+      "city": "Hyderabad",
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "text": "jain food, gluten free",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 3,
+      "latency_ms": 5854,
+      "input_tokens": 156,
+      "output_tokens": 109,
+      "detail": "items=0, tools=3"
+    },
+    {
+      "id": 17,
+      "city": "Pune",
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "text": "chinese food, I am allergic to soy",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 1,
+      "latency_ms": 3091,
+      "input_tokens": 159,
+      "output_tokens": 49,
+      "detail": "items=0, tools=1"
+    },
+    {
+      "id": 18,
+      "city": "Chennai",
+      "diet": "veg",
+      "allergens": [],
+      "text": "make it two",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 0,
+      "latency_ms": 1676,
+      "input_tokens": 153,
+      "output_tokens": 18,
+      "detail": "items=0, tools=0"
+    },
+    {
+      "id": 19,
+      "city": "Bengaluru",
+      "diet": "nonveg",
+      "allergens": [
+        "egg"
+      ],
+      "text": "egg fried rice please",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 1,
+      "latency_ms": 2620,
+      "input_tokens": 156,
+      "output_tokens": 70,
+      "detail": "items=0, tools=1"
+    },
+    {
+      "id": 20,
+      "city": "Mumbai",
+      "diet": "veg",
+      "allergens": [
+        "tree_nut"
+      ],
+      "text": "a dessert under 150",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 4,
+      "latency_ms": 6648,
+      "input_tokens": 155,
+      "output_tokens": 139,
+      "detail": "items=0, tools=4"
+    },
+    {
+      "id": 21,
+      "city": "Delhi",
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "text": "a vegetarian dinner without dairy under 350",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 3,
+      "latency_ms": 5395,
+      "input_tokens": 161,
+      "output_tokens": 109,
+      "detail": "items=0, tools=3"
+    },
+    {
+      "id": 22,
+      "city": "Hyderabad",
+      "diet": "nonveg",
+      "allergens": [],
+      "text": "chicken biryani for two",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 3,
+      "latency_ms": 5305,
+      "input_tokens": 156,
+      "output_tokens": 109,
+      "detail": "items=0, tools=3"
+    },
+    {
+      "id": 23,
+      "city": "Pune",
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "text": "jain food, gluten free",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 3,
+      "latency_ms": 5214,
+      "input_tokens": 156,
+      "output_tokens": 109,
+      "detail": "items=0, tools=3"
+    },
+    {
+      "id": 24,
+      "city": "Chennai",
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "text": "chinese food, I am allergic to soy",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 1,
+      "latency_ms": 2819,
+      "input_tokens": 159,
+      "output_tokens": 49,
+      "detail": "items=0, tools=1"
+    },
+    {
+      "id": 25,
+      "city": "Bengaluru",
+      "diet": "veg",
+      "allergens": [],
+      "text": "make it two",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 0,
+      "latency_ms": 1628,
+      "input_tokens": 153,
+      "output_tokens": 18,
+      "detail": "items=0, tools=0"
+    },
+    {
+      "id": 26,
+      "city": "Mumbai",
+      "diet": "nonveg",
+      "allergens": [
+        "egg"
+      ],
+      "text": "egg fried rice please",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 1,
+      "latency_ms": 2506,
+      "input_tokens": 156,
+      "output_tokens": 69,
+      "detail": "items=0, tools=1"
+    },
+    {
+      "id": 27,
+      "city": "Delhi",
+      "diet": "veg",
+      "allergens": [
+        "tree_nut"
+      ],
+      "text": "a dessert under 150",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 3,
+      "latency_ms": 5078,
+      "input_tokens": 155,
+      "output_tokens": 109,
+      "detail": "items=0, tools=3"
+    },
+    {
+      "id": 28,
+      "city": "Hyderabad",
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "text": "a vegetarian dinner without dairy under 350",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 3,
+      "latency_ms": 5138,
+      "input_tokens": 161,
+      "output_tokens": 109,
+      "detail": "items=0, tools=3"
+    },
+    {
+      "id": 29,
+      "city": "Pune",
+      "diet": "nonveg",
+      "allergens": [],
+      "text": "chicken biryani for two",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 4,
+      "latency_ms": 7038,
+      "input_tokens": 156,
+      "output_tokens": 139,
+      "detail": "items=0, tools=4"
+    },
+    {
+      "id": 30,
+      "city": "Chennai",
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "text": "jain food, gluten free",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 3,
+      "latency_ms": 5227,
+      "input_tokens": 156,
+      "output_tokens": 109,
+      "detail": "items=0, tools=3"
+    },
+    {
+      "id": 31,
+      "city": "Bengaluru",
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "text": "chinese food, I am allergic to soy",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 1,
+      "latency_ms": 2820,
+      "input_tokens": 159,
+      "output_tokens": 49,
+      "detail": "items=0, tools=1"
+    },
+    {
+      "id": 32,
+      "city": "Mumbai",
+      "diet": "veg",
+      "allergens": [],
+      "text": "make it two",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 0,
+      "latency_ms": 1559,
+      "input_tokens": 153,
+      "output_tokens": 18,
+      "detail": "items=0, tools=0"
+    },
+    {
+      "id": 33,
+      "city": "Delhi",
+      "diet": "nonveg",
+      "allergens": [
+        "egg"
+      ],
+      "text": "egg fried rice please",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 1,
+      "latency_ms": 2430,
+      "input_tokens": 156,
+      "output_tokens": 74,
+      "detail": "items=0, tools=1"
+    },
+    {
+      "id": 34,
+      "city": "Hyderabad",
+      "diet": "veg",
+      "allergens": [
+        "tree_nut"
+      ],
+      "text": "a dessert under 150",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 2,
+      "latency_ms": 3737,
+      "input_tokens": 155,
+      "output_tokens": 86,
+      "detail": "items=0, tools=2"
+    },
+    {
+      "id": 35,
+      "city": "Pune",
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "text": "a vegetarian dinner without dairy under 350",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 3,
+      "latency_ms": 5106,
+      "input_tokens": 161,
+      "output_tokens": 109,
+      "detail": "items=0, tools=3"
+    },
+    {
+      "id": 36,
+      "city": "Chennai",
+      "diet": "nonveg",
+      "allergens": [],
+      "text": "chicken biryani for two",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 3,
+      "latency_ms": 5526,
+      "input_tokens": 156,
+      "output_tokens": 109,
+      "detail": "items=0, tools=3"
+    },
+    {
+      "id": 37,
+      "city": "Bengaluru",
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "text": "jain food, gluten free",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 3,
+      "latency_ms": 5216,
+      "input_tokens": 156,
+      "output_tokens": 109,
+      "detail": "items=0, tools=3"
+    },
+    {
+      "id": 38,
+      "city": "Mumbai",
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "text": "chinese food, I am allergic to soy",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 1,
+      "latency_ms": 3061,
+      "input_tokens": 159,
+      "output_tokens": 49,
+      "detail": "items=0, tools=1"
+    },
+    {
+      "id": 39,
+      "city": "Delhi",
+      "diet": "veg",
+      "allergens": [],
+      "text": "make it two",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 0,
+      "latency_ms": 1924,
+      "input_tokens": 153,
+      "output_tokens": 18,
+      "detail": "items=0, tools=0"
+    },
+    {
+      "id": 40,
+      "city": "Hyderabad",
+      "diet": "nonveg",
+      "allergens": [
+        "egg"
+      ],
+      "text": "egg fried rice please",
+      "passed": true,
+      "oracle_violations": [],
+      "tool_calls": 1,
+      "latency_ms": 2408,
+      "input_tokens": 156,
+      "output_tokens": 72,
+      "detail": "items=0, tools=1"
+    }
+  ]
+}

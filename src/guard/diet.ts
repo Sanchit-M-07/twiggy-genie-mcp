@@ -4,7 +4,7 @@ export type DishSafetyCheck =
   | { ok: true }
   | {
       ok: false;
-      code: "ALLERGEN_CONFLICT" | "DIET_VIOLATION";
+      code: "ALLERGEN_CONFLICT" | "UNCERTAIN_ALLERGEN" | "DIET_VIOLATION";
       message: string;
       conflicts?: Allergen[];
     };
@@ -42,6 +42,19 @@ export function checkDishSafety(
   diet: Diet,
   userAllergens: readonly Allergen[],
 ): DishSafetyCheck {
+  const rawAllergens = (dish as { allergens?: unknown }).allergens;
+  if (
+    userAllergens.length > 0 &&
+    (!Array.isArray(rawAllergens) ||
+      rawAllergens.some((a) => String(a).toLowerCase() === "unknown" || String(a).toLowerCase() === "uncertain"))
+  ) {
+    return {
+      ok: false,
+      code: "UNCERTAIN_ALLERGEN",
+      message: `${dish.name} (${dish.id}) has missing or uncertain allergen data and cannot be added safely.`,
+    };
+  }
+
   const conflicts = findAllergenConflicts(dish, userAllergens);
   if (conflicts.length > 0) {
     return {

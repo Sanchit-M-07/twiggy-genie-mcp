@@ -11,7 +11,10 @@ import { createMcpHttpRouter } from "./mcp/httpTransport.js";
 import { createAuthRouter } from "./routes/authRoutes.js";
 import { createChatRouter } from "./routes/chatRoutes.js";
 import { createCommerceRouter } from "./routes/commerceRoutes.js";
+import { createGroupRouter } from "./routes/groupRoutes.js";
 import { createHealthRouter } from "./routes/health.js";
+import { createRedTeamRouter } from "./routes/redTeamRoutes.js";
+import { createWeatherRouter } from "./routes/weatherRoutes.js";
 
 export interface CreateAppOptions {
   llmProvider?: LlmProvider;
@@ -29,6 +32,9 @@ export function createApp(sql: DbSql = getDb(), options: CreateAppOptions = {}):
   app.use(createAuthRouter(sql));
   app.use(createCommerceRouter(sql));
   app.use(createChatRouter(sql, options));
+  app.use(createRedTeamRouter(sql));
+  app.use(createGroupRouter(sql));
+  app.use(createWeatherRouter(sql));
   app.use(createMcpHttpRouter(sql));
 
   const publicDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../public");

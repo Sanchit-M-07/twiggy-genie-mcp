@@ -115,13 +115,13 @@ describe("LLM 429 retry-after, fallback chain, and friendly errors", () => {
 
     const primary: LlmProvider = {
       name: "gemini",
-      model: "gemini-2.5-flash",
+      model: "gemini-3.5-flash-lite",
       async complete() {
         primaryAttempts++;
         throw new LlmProviderError({
           status: 429,
           provider: "gemini",
-          model: "gemini-2.5-flash",
+          model: "gemini-3.5-flash-lite",
           rawMessage: '{"error":"TPM limit. Please try again in 3.5s"}',
           retryAfterMs: 3500,
         });
@@ -167,6 +167,6 @@ describe("LLM 429 retry-after, fallback chain, and friendly errors", () => {
       GROQ_API_KEY: "test-groq-key",
     });
     expect(prov.name).toBe("gemini");
-    expect(prov.model).toBe("gemini-2.5-flash");
+    expect(prov.model).toBe("gemini-3.5-flash-lite");
   });
 });

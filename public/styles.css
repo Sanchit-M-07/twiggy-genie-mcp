@@ -314,3 +314,11 @@ input:focus, select:focus { outline: 2px solid var(--accent); border-color: tran
 .md-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
 .md-table th, .md-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
 .md-table th { background: rgba(255,255,255,0.06); font-weight: 600; }
+
+.weather-wrap { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.22); margin-bottom: 8px; }
+.weather-bar { flex: 1; font-size: 12px; }
+.weather-head { font-weight: 600; margin-bottom: 6px; }
+.voice-select { width: auto; min-width: 70px; padding: 6px 8px; font-size: 12px; }
+.rt-row { padding: 8px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); }
+.rt-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 2px; }
+.group-link-card { padding: 8px; border-radius: 8px; background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25); word-break: break-all; font-size: 13px; }

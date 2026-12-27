@@ -45,7 +45,7 @@ export interface ProviderSpec {
 }
 
 const DEFAULT_MODELS: Record<SupportedProviderName, string> = {
-  gemini: "gemini-2.5-flash",
+  gemini: "gemini-3.5-flash-lite",
   groq: "openai/gpt-oss-120b",
   openrouter: "google/gemini-2.5-flash-lite",
 };

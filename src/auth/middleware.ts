@@ -27,6 +27,7 @@ export function extractBearerToken(authHeader?: string): string | null {
 export function requireAuth(req: Request, res: Response, next: NextFunction): void {
   const token = extractBearerToken(req.headers.authorization);
   if (!token) {
+    res.setHeader("WWW-Authenticate", 'Bearer realm="twiggy-genie-mcp"');
     res.status(401).json({
       ok: false,
       error: {
@@ -39,6 +40,7 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
 
   const verified = verifyJwt(token, config.jwtSecret);
   if (!verified.ok) {
+    res.setHeader("WWW-Authenticate", 'Bearer realm="twiggy-genie-mcp"');
     res.status(401).json({
       ok: false,
       error: {

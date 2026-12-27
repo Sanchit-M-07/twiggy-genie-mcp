@@ -7,12 +7,33 @@ export interface ModelCostEntry {
   provider: LlmProviderName;
   inputPerMillionUsd: number | null;
   outputPerMillionUsd: number | null;
-  status: "verify";
+  status: "verify" | "estimated";
   note: string;
 }
 
 // Pricing intentionally left unverified until user confirms current rates in provider docs.
 export const LLM_COST_TABLE: Record<string, ModelCostEntry> = {
+  "gemini-3.5-flash-lite": {
+    provider: "gemini",
+    inputPerMillionUsd: 0.1,
+    outputPerMillionUsd: 0.4,
+    status: "estimated",
+    note: "Estimated reference pricing for eval cost reporting (AI Studio free tier is $0).",
+  },
+  "gemini-3.1-flash-lite": {
+    provider: "gemini",
+    inputPerMillionUsd: 0.1,
+    outputPerMillionUsd: 0.4,
+    status: "estimated",
+    note: "Estimated reference pricing for eval cost reporting.",
+  },
+  "gemini-3.8-flash": {
+    provider: "gemini",
+    inputPerMillionUsd: 0.3,
+    outputPerMillionUsd: 2.5,
+    status: "estimated",
+    note: "Estimated reference pricing for eval cost reporting.",
+  },
   "gemini-default": {
     provider: "gemini",
     inputPerMillionUsd: null,

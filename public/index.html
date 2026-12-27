@@ -113,6 +113,10 @@
 
         <div id="confirm-banner" class="confirm-banner hidden"></div>
 
+        <div class="weather-wrap">
+          <div id="weather-bar" class="weather-bar"></div>
+          <button id="btn-refresh-weather" class="btn btn-ghost btn-sm" type="button" title="Refresh weather picks">↻</button>
+        </div>
         <div class="quick-prompts">
           <button class="prompt-chip" type="button" data-prompt="Find top open places in my city under ₹400">
             Under ₹400 nearby
@@ -133,6 +137,12 @@
             placeholder="Ask in English or Hinglish (e.g., 'bina pyaz lahsun dosa under ₹350')..."
             required
           />
+          <select id="voice-lang" class="voice-select" aria-label="Voice language" title="Voice language">
+            <option value="en-IN">en-IN</option>
+            <option value="hi-IN">hi-IN</option>
+          </select>
+          <button id="btn-voice" class="btn btn-ghost btn-sm" type="button" title="Voice input">🎤</button>
+          <button id="btn-tts" class="btn btn-ghost btn-sm" type="button" title="Read replies aloud">🔇 Off</button>
           <button id="btn-send" class="btn btn-primary" type="submit">Send</button>
         </form>
       </section>
@@ -160,6 +170,22 @@
 
         <section class="card">
           <div class="panel-head">
+            <h2>Red Team Suite</h2>
+            <button id="btn-redteam" class="btn btn-secondary btn-sm" type="button">Run 6 Attacks</button>
+          </div>
+          <div id="redteam-body" class="stack-sm"><p class="muted">Fire 6 live adversarial probes against the Trust Kernel.</p></div>
+        </section>
+
+        <section class="card">
+          <div class="panel-head">
+            <h2>Group Order</h2>
+            <button id="btn-create-group" class="btn btn-secondary btn-sm" type="button">New Link</button>
+          </div>
+          <div id="group-body" class="stack-sm"><p class="muted">Create a <code>/g/:code</code> link so friends add dishes under your Trust Kernel rules.</p></div>
+        </section>
+
+        <section class="card">
+          <div class="panel-head">
             <h2>Trust Kernel Audit</h2>
             <button id="btn-refresh-audit" class="btn btn-ghost btn-sm" type="button">Refresh</button>
           </div>
@@ -169,5 +195,6 @@
     </main>
 
     <script type="module" src="/app.js"></script>
+    <script type="module" src="/extras.js"></script>
   </body>
 </html>

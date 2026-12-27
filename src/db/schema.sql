@@ -119,3 +119,23 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 );
 
 CREATE INDEX IF NOT EXISTS idx_audit_user_created ON audit_logs(user_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS group_orders (
+  code TEXT PRIMARY KEY,
+  host_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  city TEXT NOT NULL,
+  restaurant_id TEXT REFERENCES restaurants(id),
+  title TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'OPEN',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS group_order_items (
+  id BIGSERIAL PRIMARY KEY,
+  group_code TEXT NOT NULL REFERENCES group_orders(code) ON DELETE CASCADE,
+  member_name TEXT NOT NULL,
+  restaurant_id TEXT NOT NULL REFERENCES restaurants(id),
+  dish_id TEXT NOT NULL REFERENCES dishes(id),
+  quantity INTEGER NOT NULL CHECK (quantity > 0),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
