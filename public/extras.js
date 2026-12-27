@@ -140,27 +140,54 @@ async function createGroupOrder() {
   }
 }
 
-// 4. Voice Ordering (Web Speech API en-IN / hi-IN + reliable speechSynthesis)
+// 4. Voice Ordering (Web Speech API multi-language + reliable speechSynthesis)
+const LANG_STORAGE_KEY = "twiggy_genie_lang_v1";
 let ttsEnabled = false;
 let lastSpoken = "";
 let cachedVoices = [];
 
+function readSavedLang() {
+  try {
+    return localStorage.getItem(LANG_STORAGE_KEY) || "en-IN";
+  } catch {
+    return "en-IN";
+  }
+}
+
+function saveLang(lang) {
+  try {
+    localStorage.setItem(LANG_STORAGE_KEY, lang);
+  } catch {
+    // ignore storage restrictions
+  }
+}
+
+function findMatchingVoice(targetLang) {
+  if (cachedVoices.length === 0 && "speechSynthesis" in window) {
+    cachedVoices = window.speechSynthesis.getVoices() || [];
+  }
+  const want = String(targetLang || "en-IN").toLowerCase();
+  const prefix = want.split("-")[0];
+  const exact = cachedVoices.find((v) => v.lang && v.lang.toLowerCase() === want);
+  if (exact) return { voice: exact, matched: true };
+  const byPrefix = cachedVoices.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix));
+  if (byPrefix) return { voice: byPrefix, matched: true };
+  return { voice: null, matched: false };
+}
+
+function updateVoiceTitle(langSel) {
+  if (!langSel) return;
+  const lang = langSel.value || readSavedLang();
+  const { voice, matched } = findMatchingVoice(lang);
+  langSel.title = matched && voice
+    ? `Voice: ${voice.name} (${voice.lang})`
+    : `Language: ${lang} (no native TTS voice installed on this device; browser default will be tried)`;
+}
+
 function refreshVoices() {
   if (!("speechSynthesis" in window)) return;
   cachedVoices = window.speechSynthesis.getVoices() || [];
-}
-
-function pickVoice(targetLang) {
-  if (cachedVoices.length === 0) refreshVoices();
-  const want = String(targetLang || "en-IN").toLowerCase();
-  const prefix = want.split("-")[0];
-  return (
-    cachedVoices.find((v) => v.lang && v.lang.toLowerCase() === want) ||
-    cachedVoices.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix)) ||
-    cachedVoices.find((v) => v.default) ||
-    cachedVoices[0] ||
-    null
-  );
+  updateVoiceTitle($("voice-lang"));
 }
 
 function cleanForSpeech(raw) {
@@ -200,10 +227,10 @@ function speakText(raw, langEl, fromClick) {
   const fire = () => {
     synth.resume();
     const u = new SpeechSynthesisUtterance(clean);
-    const lang = (langEl && langEl.value) || "en-IN";
+    const lang = (langEl && langEl.value) || readSavedLang();
     u.lang = lang;
-    const voice = pickVoice(lang);
-    if (voice) {
+    const { voice, matched } = findMatchingVoice(lang);
+    if (matched && voice) {
       u.voice = voice;
       u.lang = voice.lang || lang;
     }
@@ -223,9 +250,26 @@ function wireVoice() {
   const chatLog = $("chat-log");
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 
+  if (langSel) {
+    const saved = readSavedLang();
+    if (Array.from(langSel.options).some((o) => o.value === saved)) {
+      langSel.value = saved;
+    }
+    langSel.onchange = () => {
+      saveLang(langSel.value);
+      updateVoiceTitle(langSel);
+      if (ttsEnabled) {
+        const label = langSel.options[langSel.selectedIndex]?.text || langSel.value;
+        speakText(label, langSel, true);
+      }
+    };
+  }
+
   if ("speechSynthesis" in window) {
     refreshVoices();
     window.speechSynthesis.onvoiceschanged = refreshVoices;
+  } else {
+    updateVoiceTitle(langSel);
   }
 
   if (micBtn) {
@@ -241,7 +285,7 @@ function wireVoice() {
           return;
         }
         rec = new SR();
-        rec.lang = (langSel && langSel.value) || "en-IN";
+        rec.lang = (langSel && langSel.value) || readSavedLang();
         rec.interimResults = false;
         rec.maxAlternatives = 1;
         listening = true;

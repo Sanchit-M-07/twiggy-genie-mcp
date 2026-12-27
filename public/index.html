@@ -138,8 +138,25 @@
             required
           />
           <select id="voice-lang" class="voice-select" aria-label="Voice language" title="Voice language">
-            <option value="en-IN">en-IN</option>
-            <option value="hi-IN">hi-IN</option>
+            <optgroup label="India">
+              <option value="en-IN">English (IN)</option>
+              <option value="hi-IN">हिन्दी (Hindi)</option>
+              <option value="kn-IN">ಕನ್ನಡ (Kannada)</option>
+              <option value="ta-IN">தமிழ் (Tamil)</option>
+              <option value="te-IN">తెలుగు (Telugu)</option>
+              <option value="mr-IN">मराठी (Marathi)</option>
+              <option value="bn-IN">বাংলা (Bengali)</option>
+              <option value="gu-IN">ગુજરાતી (Gujarati)</option>
+              <option value="ml-IN">മലയാളം (Malayalam)</option>
+              <option value="pa-IN">ਪੰਜਾਬੀ (Punjabi)</option>
+            </optgroup>
+            <optgroup label="Global">
+              <option value="en-US">English (US)</option>
+              <option value="es-ES">Español</option>
+              <option value="fr-FR">Français</option>
+              <option value="de-DE">Deutsch</option>
+              <option value="ar-SA">العربية</option>
+            </optgroup>
           </select>
           <button id="btn-voice" class="btn btn-ghost btn-sm" type="button" title="Voice input">🎤</button>
           <button id="btn-tts" class="btn btn-ghost btn-sm" type="button" title="Read replies aloud">🔇 Off</button>
@@ -195,6 +212,6 @@
     </main>
 
     <script type="module" src="/app.js"></script>
-    <script type="module" src="/extras.js?v=2"></script>
+    <script type="module" src="/extras.js?v=3"></script>
   </body>
 </html>

@@ -322,3 +322,5 @@ input:focus, select:focus { outline: 2px solid var(--accent); border-color: tran
 .rt-row { padding: 8px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); }
 .rt-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 2px; }
 .group-link-card { padding: 8px; border-radius: 8px; background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25); word-break: break-all; font-size: 13px; }
+
+.voice-select { max-width: 118px; }
