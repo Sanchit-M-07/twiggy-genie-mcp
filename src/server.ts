@@ -31,6 +31,9 @@ export function createApp(sql: DbSql = getDb(), options: CreateAppOptions = {}):
   app.use(createChatRouter(sql, options));
   app.use(createMcpHttpRouter(sql));
 
+  const publicDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../public");
+  app.use(express.static(publicDir));
+
   return app;
 }
 
