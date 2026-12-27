@@ -136,13 +136,29 @@ function renderProfileHeader() {
   ].join("");
 }
 
+let confirmExpiryTimer = null;
+
 function renderConfirmationBanner() {
+  if (confirmExpiryTimer) {
+    clearTimeout(confirmExpiryTimer);
+    confirmExpiryTimer = null;
+  }
   const box = $("confirm-banner");
   const p = state.pendingConfirmation;
-  if (!p) {
+  if (!p || (p.expires_at && Date.parse(p.expires_at) <= Date.now())) {
+    state.pendingConfirmation = null;
     box.classList.add("hidden");
     box.innerHTML = "";
     return;
+  }
+  if (p.expires_at) {
+    const remainingMs = Date.parse(p.expires_at) - Date.now();
+    if (remainingMs > 0) {
+      confirmExpiryTimer = setTimeout(() => {
+        state.pendingConfirmation = null;
+        renderConfirmationBanner();
+      }, remainingMs + 250);
+    }
   }
   const needsSecond = p.requires_second_confirmation && !p.high_value_acknowledged;
   const label = needsSecond
@@ -162,8 +178,16 @@ function renderConfirmationBanner() {
       <button id="btn-gate-decline" class="btn btn-ghost btn-sm" type="button">Cancel</button>
     </div>
   `;
-  $("btn-gate-confirm").onclick = () => sendChatMessage(needsSecond ? "yes" : "confirm");
-  $("btn-gate-decline").onclick = () => sendChatMessage("no");
+  $("btn-gate-confirm").onclick = () => {
+    $("btn-gate-confirm").disabled = true;
+    $("btn-gate-decline").disabled = true;
+    void sendChatMessage(needsSecond ? "yes" : "confirm");
+  };
+  $("btn-gate-decline").onclick = () => {
+    $("btn-gate-confirm").disabled = true;
+    $("btn-gate-decline").disabled = true;
+    void sendChatMessage("no");
+  };
 }
 
 function appendChatBubble(role, text = "") {
@@ -299,6 +323,10 @@ async function refreshCart() {
 
   const body = $("cart-body");
   if (!cart.items || cart.items.length === 0) {
+    if (state.pendingConfirmation) {
+      state.pendingConfirmation = null;
+      renderConfirmationBanner();
+    }
     body.innerHTML = `<p class="muted">Your cart is empty. Ask Genie to search dishes in ${esc(state.user?.city)}.</p>`;
     return;
   }
@@ -338,6 +366,10 @@ async function refreshCart() {
           quantity: nextQty,
         }),
       });
+      if (state.pendingConfirmation) {
+        state.pendingConfirmation = null;
+        renderConfirmationBanner();
+      }
       await refreshCart();
     };
   });
