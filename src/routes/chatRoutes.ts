@@ -1,7 +1,11 @@
 import { Router, type Request, type Response } from "express";
 import { z } from "zod";
 import { runAgentTurn, type ChatStreamEvent } from "../agent/orchestrator.js";
-import { createLlmProviderFromEnv, type LlmProvider } from "../agent/provider.js";
+import {
+  createLlmProviderFromEnv,
+  toFriendlyAgentError,
+  type LlmProvider,
+} from "../agent/provider.js";
 import { ChatSessionStore, defaultSessionStore } from "../agent/sessionStore.js";
 import { requireAuth } from "../auth/middleware.js";
 import type { DbSql } from "../db/client.js";
@@ -72,11 +76,9 @@ export function createChatRouter(sql: DbSql, options: ChatRouterOptions = {}): R
           onEvent: writeEvent,
         });
       } catch (err) {
-        writeEvent({
-          type: "error",
-          code: "AGENT_ERROR",
-          message: err instanceof Error ? err.message : "Agent execution failed.",
-        });
+        const friendly = toFriendlyAgentError(err);
+        console.error("[chat/stream]", err);
+        writeEvent({ type: "error", code: friendly.code, message: friendly.message });
       } finally {
         res.end();
       }
@@ -94,12 +96,11 @@ export function createChatRouter(sql: DbSql, options: ChatRouterOptions = {}): R
       });
       res.json({ ok: true, ...result });
     } catch (err) {
-      res.status(502).json({
+      const friendly = toFriendlyAgentError(err);
+      console.error("[chat]", err);
+      res.status(friendly.httpStatus).json({
         ok: false,
-        error: {
-          code: "AGENT_ERROR",
-          message: err instanceof Error ? err.message : "Agent execution failed.",
-        },
+        error: { code: friendly.code, message: friendly.message },
       });
     }
   }

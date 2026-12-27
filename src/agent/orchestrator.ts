@@ -2,6 +2,11 @@ import { acknowledgeHighValueTicket } from "../commerce/confirmGate.js";
 import type { DbSql } from "../db/client.js";
 import { getUserMemory } from "../db/queries/memory.js";
 import type { Order, PlaceOrderOutput, PreviewOrderOutput, UserProfile } from "../shared/index.js";
+import {
+  compactOldToolResults,
+  summarizeToolResultOneLine,
+  trimToolResultForLlm,
+} from "./contextTrim.js";
 import { evaluateAskOrAct, type PendingCheckoutState } from "./policy.js";
 import { AGENT_TOOL_DECLARATIONS, buildSystemPrompt } from "./prompt.js";
 import type { LlmMessage, LlmProvider } from "./provider.js";
@@ -74,28 +79,12 @@ function emitDeltaChunks(text: string, onEvent?: (event: ChatStreamEvent) => voi
   if (buf) onEvent({ type: "delta", text: buf });
 }
 
-function sanitizeToolDataForLlm(toolName: string, data: unknown): unknown {
-  if (
-    toolName === "preview_order" &&
-    typeof data === "object" &&
-    data !== null &&
-    "ok" in data &&
-    (data as { ok: unknown }).ok === true
-  ) {
-    const preview = data as PreviewOrderOutput;
-    return {
-      ...preview,
-      confirmation_ticket: "[HELD_BY_TRUST_KERNEL]",
-    };
-  }
-  return data;
-}
-
 export async function runAgentTurn(params: RunAgentTurnParams): Promise<RunAgentTurnResult> {
   const { sql, user, message, provider, onEvent } = params;
   const store = params.sessionStore ?? defaultSessionStore;
   const session = store.getOrCreate(user.id, params.sessionId);
   const toolCalls: ToolCallSummary[] = [];
+  const toolOneLiners: string[] = [];
 
   onEvent?.({ type: "meta", session_id: session.sessionId });
 
@@ -108,7 +97,8 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<RunAgent
 
   const finish = (reply: string, order: Order | null): RunAgentTurnResult => {
     const pending = store.getOrCreate(user.id, session.sessionId).pendingCheckout;
-    store.appendTurn(user.id, session.sessionId, message, reply);
+    const summaryLine = toolOneLiners.length > 0 ? toolOneLiners.join("; ") : undefined;
+    store.appendTurn(user.id, session.sessionId, message, reply, summaryLine);
     emitDeltaChunks(reply, onEvent);
     const result: RunAgentTurnResult = {
       session_id: session.sessionId,
@@ -121,8 +111,7 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<RunAgent
     return result;
   };
 
-  const activePending = session.pendingCheckout;
-  const decision = evaluateAskOrAct(message, activePending, session.messages.length);
+  const decision = evaluateAskOrAct(message, session.pendingCheckout, session.messages.length);
 
   if (decision.mode === "decline_order") {
     store.setPendingCheckout(user.id, session.sessionId, null);
@@ -133,12 +122,16 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<RunAgent
   }
 
   if (decision.mode === "confirm_order") {
-    if (!activePending) {
-      return finish("There is no active order preview to confirm.", null);
+    if (!session.pendingCheckout) {
+      return finish(
+        "There is no active order preview to confirm. Ask me to preview your cart first.",
+        null,
+      );
     }
+    const pending = session.pendingCheckout;
 
     if (decision.action === "acknowledge_high_value") {
-      const ack = await acknowledgeHighValueTicket(sql, user, activePending.confirmation_ticket);
+      const ack = await acknowledgeHighValueTicket(sql, user, pending.confirmation_ticket);
       if (!ack.ok) {
         store.setPendingCheckout(user.id, session.sessionId, null);
         return finish(
@@ -148,7 +141,7 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<RunAgent
       }
 
       const updatedPending: PendingCheckoutState = {
-        ...activePending,
+        ...pending,
         confirmation_ticket: ack.confirmation_ticket,
         expires_at: ack.expires_at,
         high_value_acknowledged: true,
@@ -173,14 +166,9 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<RunAgent
 
     onEvent?.({ type: "tool_start", tool: "place_order", args: {} });
     const placedRes = await executeAgentTool(
-      {
-        sql,
-        user,
-        allowPlaceOrder: true,
-        authorizedTicket: activePending.confirmation_ticket,
-      },
+      { sql, user, allowPlaceOrder: true, authorizedTicket: pending.confirmation_ticket },
       "place_order",
-      { confirmation_ticket: activePending.confirmation_ticket },
+      { confirmation_ticket: pending.confirmation_ticket },
     );
     toolCalls.push({ tool: "place_order", ok: placedRes.ok, duration_ms: placedRes.duration_ms });
     onEvent?.({
@@ -217,21 +205,28 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<RunAgent
     overrideDiet: decision.hints.diet,
     budgetHint: decision.hints.budget,
     maxEtaHint: decision.hints.maxEtaMinutes,
-    hasPendingPreview: Boolean(activePending),
+    hasPendingPreview: Boolean(session.pendingCheckout),
     requiresSecondConfirmation: Boolean(
-      activePending?.requires_second_confirmation && !activePending?.high_value_acknowledged,
+      session.pendingCheckout?.requires_second_confirmation &&
+        !session.pendingCheckout?.high_value_acknowledged,
     ),
   });
 
-  const llmMessages: LlmMessage[] = [
+  let llmMessages: LlmMessage[] = [
     { role: "system", content: systemPrompt },
-    ...session.messages.map((m) => ({ role: m.role, content: m.content })),
+    ...session.messages.map((m) => ({
+      role: m.role,
+      content:
+        m.role === "assistant" && m.toolSummary ? `${m.toolSummary}\n${m.content}` : m.content,
+    })),
     { role: "user", content: message },
   ];
 
   let finalReply = "";
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
+    if (round > 0) llmMessages = compactOldToolResults(llmMessages);
+
     const completion = await provider.complete({
       messages: llmMessages,
       tools: AGENT_TOOL_DECLARATIONS,
@@ -252,7 +247,6 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<RunAgent
     for (const tc of completion.tool_calls) {
       onEvent?.({ type: "tool_start", tool: tc.name, args: tc.arguments });
 
-      // Code invariant: LLM tool loop can NEVER execute place_order directly.
       const exec = await executeAgentTool(
         { sql, user, allowPlaceOrder: false },
         tc.name,
@@ -292,11 +286,14 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<RunAgent
         });
       }
 
+      const trimmedJson = JSON.stringify(trimToolResultForLlm(tc.name, exec.data));
+      toolOneLiners.push(summarizeToolResultOneLine(tc.name, trimmedJson));
+
       llmMessages.push({
         role: "tool",
         tool_call_id: tc.id,
         name: tc.name,
-        content: JSON.stringify(sanitizeToolDataForLlm(tc.name, exec.data)),
+        content: trimmedJson,
       });
     }
   }

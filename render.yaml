@@ -24,5 +24,9 @@ services:
         value: gemini-2.5-flash
       - key: GEMINI_API_KEY
         sync: false
+      - key: LLM_FALLBACKS
+        value: groq:openai/gpt-oss-120b
+      - key: GROQ_API_KEY
+        sync: false
       - key: ORDER_SIMULATION_MS
         value: "4000"
