@@ -28,5 +28,7 @@ services:
         value: groq:openai/gpt-oss-120b
       - key: GROQ_API_KEY
         sync: false
+      - key: CHAT_HISTORY_TURNS
+        value: "6"
       - key: ORDER_SIMULATION_MS
         value: "4000"

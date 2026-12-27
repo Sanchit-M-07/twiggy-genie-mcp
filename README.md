@@ -1,41 +1,51 @@
 # Twiggy Genie — Trust Kernel Food-Ordering Platform & MCP Server
 
-Twiggy Genie is a secure, multi-assistant food-ordering platform built with Node.js, TypeScript, Express, PostgreSQL (Neon), and the Model Context Protocol (MCP). It exposes a stateless Streamable HTTP MCP server (`/mcp`), a local `stdio` MCP transport, a REST + SSE commerce API, a multi-provider LLM chat agent, and a zero-build streaming Web UI.
+Multi-assistant food-ordering platform built with Node.js, TypeScript, Express, Neon Postgres, and MCP. Exposes stateless HTTP MCP (`/mcp`), `stdio` MCP, REST + SSE APIs, Gemini-to-Groq chat agent, and a zero-build Web UI. See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for diagrams, data model, and trade-offs.
 
-## Trust Kernel Security Invariants
-- **Per-User Isolation:** Every cart, confirmation ticket, order, memory record, SSE stream, and audit query filters by `user_id` at the SQL layer.
-- **Allergen & Diet Blocking (`add_to_cart`):** Rejects diet/allergen violations and closed restaurants in code, returning up to 3 `safe_alternatives`.
-- **Prompt-Injection Defense:** Flagged catalog entries withhold `untrusted_text` and return a standardized safety notice.
-- **No Silent Order Placement:** The LLM tool bridge blocks `place_order` inside the model loop (`allowPlaceOrder: false`) and redacts `confirmation_ticket` (`[HELD_BY_TRUST_KERNEL]`) from LLM context.
-- **Single-Use HMAC Tickets & High-Value Gate (> INR 2,000):** Mutating the cart invalidates tickets; orders above INR 2,000 require a second explicit confirmation via `confirmGate` (`POST /api/chat/confirm` or two-step chat confirmation).
+## Trust Kernel Invariants
+- **User Isolation:** All user queries filter by `user_id` at the SQL layer.
+- **Allergen/Diet Guard:** `add_to_cart` blocks violations & closed places with <=3 `safe_alternatives`.
+- **Injection Defense:** Flagged rows withhold `untrusted_text`.
+- **2-Step Safety:** `allowPlaceOrder: false` in tool bridge, ticket redaction, single-use HMAC tickets, and >INR 2,000 `confirmGate`.
 
-## Quick Start
-1. `npm install` and copy `.env.example` to `.env` (set `DATABASE_URL`, `TEST_DATABASE_URL`, `JWT_SECRET`, `TICKET_SECRET`, `LLM_PROVIDER`, `LLM_MODEL`, and your provider API key).
-2. `npm run db:seed` — seeds 120 restaurants and 3,000 dishes across Indian cities.
-3. `npm run dev` — starts the server and Web UI at `http://localhost:3000`.
+## Setup & `.env.example`
+1. `npm install` and copy `.env.example` to `.env`.
+2. Fill `DATABASE_URL`, `TEST_DATABASE_URL`, `JWT_SECRET`, `TICKET_SECRET`, `EVAL_API_SECRET`.
+3. Set `LLM_PROVIDER=gemini`, `LLM_MODEL=gemini-2.5-flash`, `LLM_FALLBACKS=groq:openai/gpt-oss-120b`, `GEMINI_API_KEY`, `GROQ_API_KEY`.
+4. Optional: `PORT` (`3000`), `CHAT_HISTORY_TURNS` (`6`), `FEES_MODE` (`off`), `DELIVERY_FEE_INR` (`0`), `TAX_RATE_BPS` (`0`), `OPENROUTER_API_KEY`.
+5. Run `npm run db:seed` (120 restaurants, 3,000 dishes) then `npm run dev` (`http://localhost:3000`).
+
+## Test Logins
+- **Quick Demo Persona tab:** Pick city, diet, allergens, and budget for an instant isolated session.
+- **Register tab:** Create any custom profile via `POST /api/auth/register`.
+
+Pre-registered demo accounts (provisioned on live deployment):
+
+| Persona | Email | Password | Profile |
+| :--- | :--- | :--- | :--- |
+| Jain + Peanut Allergy | `demo.jain@twiggy.test` | `TwiggyDemo123!` | Bengaluru, `jain`, `peanut`, INR 1500 |
+| Veg Standard | `demo.veg@twiggy.test` | `TwiggyDemo123!` | Mumbai, `veg`, none, INR 2500 |
+
+## Feature Status
+- **Complete:** 8 MCP tools + 4 resources, allergen/diet & injection guards, single-use tickets + >INR 2,000 gate, cross-user isolation, Gemini -> Groq fallback, streaming Web UI + audit drawer.
+- **Tests:** 14/14 Vitest suites passing (34/34 tests).
+- **Known limit:** Render free tier sleeps when idle (~30-50s cold start).
 
 ## MCP Server (Exact 8 Tools + 4 Resources)
 - **Tools:** `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`.
 - **Resources:** `twiggy://user/profile`, `twiggy://user/memory`, `twiggy://user/cart`, `twiggy://user/orders`.
-- **Streamable HTTP:** `POST /mcp` with `Authorization: Bearer <JWT>`.
-- **Claude Desktop (`stdio`):** Run `npm run build` and use `claude_desktop_config.example.json` pointing to `dist/mcp/stdio.js`.
+- **Transports:** `POST /mcp` (Bearer JWT) and `dist/mcp/stdio.js` (`npm run build` for Claude Desktop).
 
-## Key Endpoints
-- `GET /health` — DB status, dataset cities, registered MCP tools
-- `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/eval/token` — Auth & demo persona tokens
-- `GET/PATCH /api/profile` — Profile & preference memory
-- `GET /api/restaurants`, `GET /api/restaurants/:id/menu` — City-scoped catalog
-- `GET/POST/DELETE /api/cart` — Safety-guarded cart
-- `POST /api/orders/preview`, `POST /api/chat/confirm`, `POST /api/orders` — Ticketed checkout + high-value `confirmGate`
-- `GET /api/orders`, `GET /api/orders/:id`, `POST /api/orders/:id/cancel`, `GET /api/orders/:id/stream` — Order tracking & live SSE
-- `POST /api/chat`, `POST /api/chat/stream`, `GET /api/audit` — Trust Kernel agent & audit log
+## Key Endpoints & Commands
+- `GET /health` | `POST /api/auth/register`, `/login`, `/api/eval/token` | `GET/PATCH /api/profile`
+- `GET /api/restaurants`, `/:id/menu` | `GET/POST/DELETE /api/cart`
+- `POST /api/orders/preview`, `/api/chat/confirm`, `/api/orders` | `GET /api/orders`, `/:id`, `/:id/stream`, `POST /:id/cancel`
+- `POST /api/chat`, `/api/chat/stream` | `DELETE /api/chat/session/:sessionId` | `GET /api/audit`
+- **Commands:** `npm run typecheck`, `npm run build`, `npm test`, `npm run eval`, `npm run eval:live`
+- **Deploy:** `render.yaml` (set `DATABASE_URL`, `GEMINI_API_KEY`, `GROQ_API_KEY`) or `Dockerfile`.
 
-## Commands
-- `npm run typecheck` — Strict TypeScript check
-- `npm run build` — Production build (`dist/`)
-- `npm test` — Full Vitest suite (13 test files)
-- `npm run eval` / `npm run eval:live` — Trust Kernel eval harness (mock / live LLM)
-
-## Deployment
-- **Docker:** `docker build -t twiggy-genie-mcp . && docker run -p 3000:3000 --env-file .env twiggy-genie-mcp`
-- **Render:** Connect the repo using `render.yaml` and set `DATABASE_URL` plus your LLM API key.
+## AI Usage Log
+AI coding assistants were used as pair-programming tools; all changes were reviewed, tested via `npm test`, and verified live:
+- **Scaffolding:** TypeScript/Express structure, Zod schemas, MCP registration, Vitest suites.
+- **Bug fixes:** Context trimming (`contextTrim.ts`) + history compaction; `.env` duplicate LLM override cleanup; UI stale confirmation banner clearing; `isTableStart()` fix for SSE Markdown `Invalid array length` loop.
+- **Verification:** Secret-history scan, `render.yaml` YAML fix, `ARCHITECTURE.md`, and `README.md`.

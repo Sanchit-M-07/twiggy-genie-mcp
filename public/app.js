@@ -35,9 +35,13 @@ function renderMarkdown(text) {
   const lines = String(text ?? "").replace(/\r\n/g, "\n").split("\n");
   const out = [];
   let i = 0;
+  const isTableStart = (idx) =>
+    lines[idx].trim().startsWith("|") &&
+    idx + 1 < lines.length &&
+    /^\s*\|[\s:|-]+\|\s*$/.test(lines[idx + 1]);
   while (i < lines.length) {
     const line = lines[i];
-    if (line.trim().startsWith("|") && i + 1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1])) {
+    if (isTableStart(i)) {
       const splitRow = (r) => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
       const headers = splitRow(line);
       i += 2;
@@ -65,7 +69,7 @@ function renderMarkdown(text) {
       continue;
     }
     const para = [];
-    while (i < lines.length && lines[i].trim() !== "" && !lines[i].trim().startsWith("|") && !/^\s*[-*]\s+/.test(lines[i])) {
+    while (i < lines.length && lines[i].trim() !== "" && !isTableStart(i) && !/^\s*[-*]\s+/.test(lines[i])) {
       para.push(formatInline(lines[i]));
       i++;
     }
