@@ -21,6 +21,59 @@ function esc(val) {
     .replaceAll("'", "&#39;");
 }
 
+
+function formatInline(raw) {
+  return esc(raw)
+    .replaceAll("&lt;br&gt;", "<br>")
+    .replaceAll("&lt;br/&gt;", "<br>")
+    .replaceAll("&lt;br /&gt;", "<br>")
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+
+function renderMarkdown(text) {
+  const lines = String(text ?? "").replace(/\r\n/g, "\n").split("\n");
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (line.trim().startsWith("|") && i + 1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1])) {
+      const splitRow = (r) => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+      const headers = splitRow(line);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && lines[i].trim().startsWith("|")) {
+        rows.push(splitRow(lines[i]));
+        i++;
+      }
+      const thead = "<thead><tr>" + headers.map((h) => "<th>" + formatInline(h) + "</th>").join("") + "</tr></thead>";
+      const tbody = "<tbody>" + rows.map((r) => "<tr>" + r.map((c) => "<td>" + formatInline(c) + "</td>").join("") + "</tr>").join("") + "</tbody>";
+      out.push("<div class=\"md-table-wrap\"><table class=\"md-table\">" + thead + tbody + "</table></div>");
+      continue;
+    }
+    if (/^\s*[-*]\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+        items.push("<li>" + formatInline(lines[i].replace(/^\s*[-*]\s+/, "")) + "</li>");
+        i++;
+      }
+      out.push("<ul>" + items.join("") + "</ul>");
+      continue;
+    }
+    if (line.trim() === "") {
+      i++;
+      continue;
+    }
+    const para = [];
+    while (i < lines.length && lines[i].trim() !== "" && !lines[i].trim().startsWith("|") && !/^\s*[-*]\s+/.test(lines[i])) {
+      para.push(formatInline(lines[i]));
+      i++;
+    }
+    out.push("<p>" + para.join("<br>") + "</p>");
+  }
+  return out.join("");
+}
+
 function showAuthError(msg) {
   const el = $("auth-error");
   if (!msg) {
@@ -200,12 +253,12 @@ async function sendChatMessage(message) {
         subscribeOrderStream(evt.order.id);
       } else if (evt.type === "delta") {
         streamedText += evt.text;
-        textEl.textContent = streamedText;
+        textEl.innerHTML = renderMarkdown(streamedText);
         $("chat-log").scrollTop = $("chat-log").scrollHeight;
       } else if (evt.type === "done") {
         state.sessionId = evt.session_id;
         state.pendingConfirmation = evt.pending_confirmation || null;
-        if (!streamedText && evt.reply) textEl.textContent = evt.reply;
+        if (!streamedText && evt.reply) textEl.innerHTML = renderMarkdown(evt.reply);
         renderConfirmationBanner();
       } else if (evt.type === "error") {
         textEl.textContent = `Agent error: ${evt.message}`;

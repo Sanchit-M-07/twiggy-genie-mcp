@@ -305,3 +305,12 @@ input:focus, select:focus { outline: 2px solid var(--accent); border-color: tran
   font-size: 0.85rem;
   margin-top: 10px;
 }
+
+.msg-text p { margin: 0 0 8px; }
+.msg-text p:last-child { margin-bottom: 0; }
+.msg-text ul { margin: 4px 0 8px; padding-left: 18px; }
+.msg-text code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
+.md-table-wrap { overflow-x: auto; margin: 8px 0; }
+.md-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+.md-table th, .md-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+.md-table th { background: rgba(255,255,255,0.06); font-weight: 600; }
