@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: twiggy-genie-mcp
+    name: twiggy-genie-sanchit
     runtime: node
     plan: free
     region: singapore
