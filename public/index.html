@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Twiggy Genie — Trust Kernel Food Assistant</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo-dot"></span>
+        <div>
+          <h1>Twiggy Genie</h1>
+          <p class="subtitle">MCP Commerce + Trust Kernel Assistant</p>
+        </div>
+      </div>
+      <div id="user-pill" class="user-pill hidden">
+        <span id="user-summary"></span>
+        <button id="btn-logout" class="btn btn-ghost btn-sm" type="button">Sign Out</button>
+      </div>
+    </header>
+
+    <main id="auth-view" class="auth-shell">
+      <section class="card auth-card">
+        <h2>Launch a Protected Session</h2>
+        <p class="muted">
+          Every restaurant search, cart mutation, and order is scoped to your authenticated profile
+          and guarded by the server-side Trust Kernel.
+        </p>
+
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-auth-tab="demo" type="button">Quick Demo Persona</button>
+          <button class="tab" data-auth-tab="login" type="button">Sign In</button>
+          <button class="tab" data-auth-tab="register" type="button">Register</button>
+        </div>
+
+        <form id="form-demo" class="stack">
+          <div class="grid-2">
+            <label>
+              City
+              <select id="demo-city" required></select>
+            </label>
+            <label>
+              Diet
+              <select id="demo-diet">
+                <option value="jain">Jain (No Onion/Garlic)</option>
+                <option value="veg" selected>Vegetarian</option>
+                <option value="eggetarian">Eggetarian</option>
+                <option value="nonveg">Non-Veg</option>
+              </select>
+            </label>
+          </div>
+          <label>
+            Default Budget Cap (INR, optional)
+            <input id="demo-budget" type="number" min="100" step="50" value="1500" />
+          </label>
+          <fieldset class="allergen-group">
+            <legend>Blocked Allergens</legend>
+            <label class="chip-check"><input type="checkbox" name="allergen" value="peanut" checked /> Peanut</label>
+            <label class="chip-check"><input type="checkbox" name="allergen" value="dairy" /> Dairy</label>
+            <label class="chip-check"><input type="checkbox" name="allergen" value="egg" /> Egg</label>
+            <label class="chip-check"><input type="checkbox" name="allergen" value="gluten" /> Gluten</label>
+            <label class="chip-check"><input type="checkbox" name="allergen" value="shellfish" /> Shellfish</label>
+            <label class="chip-check"><input type="checkbox" name="allergen" value="soy" /> Soy</label>
+            <label class="chip-check"><input type="checkbox" name="allergen" value="tree_nut" /> Tree Nut</label>
+          </fieldset>
+          <button class="btn btn-primary" type="submit">Start Protected Demo Session</button>
+        </form>
+
+        <form id="form-login" class="stack hidden">
+          <label>Email <input id="login-email" type="email" required placeholder="you@example.com" /></label>
+          <label>Password <input id="login-password" type="password" required minlength="6" /></label>
+          <button class="btn btn-primary" type="submit">Sign In</button>
+        </form>
+
+        <form id="form-register" class="stack hidden">
+          <div class="grid-2">
+            <label>Name <input id="reg-name" type="text" required placeholder="Aarav" /></label>
+            <label>City <select id="reg-city" required></select></label>
+          </div>
+          <div class="grid-2">
+            <label>Email <input id="reg-email" type="email" required placeholder="aarav@example.com" /></label>
+            <label>Password <input id="reg-password" type="password" required minlength="6" /></label>
+          </div>
+          <label>
+            Diet
+            <select id="reg-diet">
+              <option value="veg">Vegetarian</option>
+              <option value="jain">Jain</option>
+              <option value="eggetarian">Eggetarian</option>
+              <option value="nonveg">Non-Veg</option>
+            </select>
+          </label>
+          <button class="btn btn-primary" type="submit">Create Account</button>
+        </form>
+
+        <p id="auth-error" class="error-banner hidden"></p>
+      </section>
+    </main>
+
+    <main id="app-view" class="workspace hidden">
+      <section class="card chat-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Genie Assistant</h2>
+            <span id="profile-badges" class="badge-row"></span>
+          </div>
+          <button id="btn-new-chat" class="btn btn-ghost btn-sm" type="button">New Chat</button>
+        </div>
+
+        <div id="chat-log" class="chat-log" aria-live="polite"></div>
+
+        <div id="confirm-banner" class="confirm-banner hidden"></div>
+
+        <div class="quick-prompts">
+          <button class="prompt-chip" type="button" data-prompt="Find top open places in my city under ₹400">
+            Under ₹400 nearby
+          </button>
+          <button class="prompt-chip" type="button" data-prompt="Show me something spicy under 30 min">
+            Spicy &lt; 30 min
+          </button>
+          <button class="prompt-chip" type="button" data-prompt="Preview my cart please">
+            Preview my cart
+          </button>
+        </div>
+
+        <form id="chat-form" class="chat-input-row">
+          <input
+            id="chat-input"
+            type="text"
+            autocomplete="off"
+            placeholder="Ask in English or Hinglish (e.g., 'bina pyaz lahsun dosa under ₹350')..."
+            required
+          />
+          <button id="btn-send" class="btn btn-primary" type="submit">Send</button>
+        </form>
+      </section>
+
+      <aside class="side-column">
+        <section class="card">
+          <div class="panel-head">
+            <h2>Cart &amp; Safety</h2>
+            <div class="row-gap">
+              <button id="btn-preview-cart" class="btn btn-secondary btn-sm" type="button">Preview</button>
+              <button id="btn-clear-cart" class="btn btn-ghost btn-sm" type="button">Clear</button>
+            </div>
+          </div>
+          <div id="safety-badges" class="badge-row"></div>
+          <div id="cart-body" class="stack-sm"></div>
+        </section>
+
+        <section class="card">
+          <div class="panel-head">
+            <h2>Live Order Tracker</h2>
+            <span id="sse-indicator" class="badge badge-neutral">Idle</span>
+          </div>
+          <div id="orders-body" class="stack-sm"></div>
+        </section>
+
+        <section class="card">
+          <div class="panel-head">
+            <h2>Trust Kernel Audit</h2>
+            <button id="btn-refresh-audit" class="btn btn-ghost btn-sm" type="button">Refresh</button>
+          </div>
+          <div id="audit-body" class="audit-list"></div>
+        </section>
+      </aside>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
