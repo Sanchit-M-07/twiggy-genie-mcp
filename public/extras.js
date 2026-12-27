@@ -140,14 +140,93 @@ async function createGroupOrder() {
   }
 }
 
-// 4. Voice Ordering (Web Speech API en-IN / hi-IN + speechSynthesis)
+// 4. Voice Ordering (Web Speech API en-IN / hi-IN + reliable speechSynthesis)
 let ttsEnabled = false;
 let lastSpoken = "";
+let cachedVoices = [];
+
+function refreshVoices() {
+  if (!("speechSynthesis" in window)) return;
+  cachedVoices = window.speechSynthesis.getVoices() || [];
+}
+
+function pickVoice(targetLang) {
+  if (cachedVoices.length === 0) refreshVoices();
+  const want = String(targetLang || "en-IN").toLowerCase();
+  const prefix = want.split("-")[0];
+  return (
+    cachedVoices.find((v) => v.lang && v.lang.toLowerCase() === want) ||
+    cachedVoices.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix)) ||
+    cachedVoices.find((v) => v.default) ||
+    cachedVoices[0] ||
+    null
+  );
+}
+
+function cleanForSpeech(raw) {
+  return String(raw || "")
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/[`*_#|]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 450);
+}
+
+function findLastAssistantBubble(chatLog) {
+  if (!chatLog) return null;
+  const sel = "[data-role='assistant'], [data-sender='assistant'], [class*='assistant'], [class*='bot'], [class*='genie']";
+  const matched = Array.from(chatLog.querySelectorAll(sel)).filter((el) => {
+    const cls = (typeof el.className === "string" ? el.className : "").toLowerCase();
+    if (cls.includes("user")) return false;
+    return !el.parentElement || !el.parentElement.closest(sel);
+  });
+  if (matched.length > 0) return matched[matched.length - 1];
+  const children = Array.from(chatLog.children).filter((el) => {
+    const cls = (typeof el.className === "string" ? el.className : "").toLowerCase();
+    const role = (el.getAttribute("data-role") || "").toLowerCase();
+    return role !== "user" && !cls.includes("user") && (el.innerText || "").trim().length > 0;
+  });
+  return children.length > 0 ? children[children.length - 1] : null;
+}
+
+function speakText(raw, langEl, fromClick) {
+  if (!("speechSynthesis" in window)) return;
+  const clean = cleanForSpeech(raw);
+  if (!clean) return;
+  const synth = window.speechSynthesis;
+  const wasBusy = synth.speaking || synth.pending;
+  if (wasBusy) synth.cancel();
+
+  const fire = () => {
+    synth.resume();
+    const u = new SpeechSynthesisUtterance(clean);
+    const lang = (langEl && langEl.value) || "en-IN";
+    u.lang = lang;
+    const voice = pickVoice(lang);
+    if (voice) {
+      u.voice = voice;
+      u.lang = voice.lang || lang;
+    }
+    u.rate = 1.0;
+    window.__twiggyUtterance = u;
+    synth.speak(u);
+  };
+
+  if (wasBusy && !fromClick) setTimeout(fire, 60);
+  else fire();
+}
+
 function wireVoice() {
   const micBtn = $("btn-voice");
   const ttsBtn = $("btn-tts");
   const langSel = $("voice-lang");
+  const chatLog = $("chat-log");
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if ("speechSynthesis" in window) {
+    refreshVoices();
+    window.speechSynthesis.onvoiceschanged = refreshVoices;
+  }
 
   if (micBtn) {
     if (!SR) {
@@ -162,7 +241,7 @@ function wireVoice() {
           return;
         }
         rec = new SR();
-        rec.lang = langSel?.value || "en-IN";
+        rec.lang = (langSel && langSel.value) || "en-IN";
         rec.interimResults = false;
         rec.maxAlternatives = 1;
         listening = true;
@@ -185,27 +264,34 @@ function wireVoice() {
     ttsBtn.onclick = () => {
       ttsEnabled = !ttsEnabled;
       ttsBtn.textContent = ttsEnabled ? "🔊 On" : "🔇 Off";
-      if (!ttsEnabled) window.speechSynthesis?.cancel();
+      if (!("speechSynthesis" in window)) return;
+      if (!ttsEnabled) {
+        window.speechSynthesis.cancel();
+        return;
+      }
+      const last = findLastAssistantBubble(chatLog);
+      const text = (last && last.innerText ? last.innerText : "").trim();
+      if (text) {
+        lastSpoken = text;
+        speakText(text, langSel, true);
+      } else {
+        speakText("Voice replies enabled.", langSel, true);
+      }
     };
   }
 
-  const chatLog = $("chat-log");
   if (chatLog && "speechSynthesis" in window) {
     let timer = null;
     new MutationObserver(() => {
       if (!ttsEnabled) return;
       clearTimeout(timer);
       timer = setTimeout(() => {
-        const msgs = chatLog.querySelectorAll(".msg.assistant, .bubble.assistant, [data-role='assistant']");
-        const last = msgs[msgs.length - 1];
-        const text = last?.innerText?.trim();
-        if (!text || text === lastSpoken) return;
+        const last = findLastAssistantBubble(chatLog);
+        const text = (last && last.innerText ? last.innerText : "").trim();
+        if (!text || text === lastSpoken || /^(thinking|loading|\.+)$/i.test(text)) return;
         lastSpoken = text;
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text.slice(0, 350));
-        u.lang = langSel?.value || "en-IN";
-        window.speechSynthesis.speak(u);
-      }, 900);
+        speakText(text, langSel, false);
+      }, 1000);
     }).observe(chatLog, { childList: true, subtree: true, characterData: true });
   }
 }
